@@ -1,0 +1,95 @@
+import Link from "next/link";
+import { FORMULARIOS } from "@/lib/formularios";
+import { MATERIALES } from "@/lib/materiales";
+import { USUARIOS_DEMO } from "@/lib/usuarios-demo";
+import {
+  IconoFormularios,
+  IconoMaterial,
+  IconoUsuarios,
+} from "@/components/dashboard/iconos";
+
+/* Resumen de acceso del panel: tres tarjetas que llevan a las
+   secciones del sidebar. */
+const TARJETAS = [
+  {
+    href: "/dashboard/autorizacion",
+    titulo: "Autorización de usuarios",
+    valor: `${USUARIOS_DEMO.filter((u) => u.estado === "pendiente").length} pendientes`,
+    detalle: "Revisa las solicitudes de acceso y autoriza o bloquea cuentas.",
+    Icono: IconoUsuarios,
+    destacada: true,
+  },
+  {
+    href: "/dashboard/material",
+    titulo: "Material disponible",
+    valor: `${MATERIALES.length} materiales`,
+    detalle: "Catálogo de manuales, pautas y estrategias de terapia ocupacional.",
+    Icono: IconoMaterial,
+  },
+  {
+    href: "/dashboard/formularios",
+    titulo: "Formularios",
+    valor: `${FORMULARIOS.length} formularios`,
+    detalle: "Instrumentos publicados con puntuación automática e informe descargable.",
+    Icono: IconoFormularios,
+  },
+];
+
+export default function PanelInicio() {
+  return (
+    <div>
+      <header>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-marca-600">
+          Panel de administración
+        </p>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-marca-800 sm:text-3xl">
+          Bienvenido al panel de TeraOcupame
+        </h1>
+        <p className="mt-3 max-w-2xl text-[15px] leading-7 text-neutral-600">
+          Desde aquí gestionas la autorización de usuarios, el material
+          disponible y los formularios de evaluación publicados en el sitio.
+        </p>
+        <p className="mt-4 inline-flex max-w-2xl items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] leading-5 text-amber-800">
+          <span aria-hidden="true">⚠️</span>
+          Los datos de usuarios son de ejemplo: la autenticación y la
+          autorización se conectarán al servidor más adelante.
+        </p>
+      </header>
+
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {TARJETAS.map(({ href, titulo, valor, detalle, Icono, destacada }) => (
+          <Link
+            key={href}
+            href={href}
+            className="group flex flex-col rounded-2xl border border-marca-100 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.06)] transition-all hover:-translate-y-0.5 hover:border-marca-300 hover:shadow-[0_16px_40px_-20px_rgba(6,148,148,0.4)]"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-marca-50 text-marca-600">
+                <Icono className="h-5 w-5" />
+              </span>
+              {destacada && (
+                <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-700 ring-1 ring-inset ring-amber-200">
+                  Requiere revisión
+                </span>
+              )}
+            </div>
+            <h2 className="mt-4 text-[15px] font-bold tracking-tight text-marca-900">
+              {titulo}
+            </h2>
+            <p className="mt-1 text-xl font-bold text-marca-600">{valor}</p>
+            <p className="mt-1 pb-3 text-[13px] leading-5 text-neutral-600">{detalle}</p>
+            <span className="mt-auto flex items-center gap-1.5 border-t border-marca-50 pt-3 text-xs font-semibold text-marca-700">
+              Ir a la sección
+              <span
+                aria-hidden="true"
+                className="transition-transform group-hover:translate-x-0.5"
+              >
+                →
+              </span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
