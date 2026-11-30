@@ -13,12 +13,16 @@ export default function PantallaAcceso() {
     console.log("Ingreso enviado:", datos);
   };
 
-  const alSolicitarAcceso = () => {
-    console.log("Solicitar acceso");
+  const alIngresarConGoogle = () => {
+    console.log("Continuar con Google");
   };
 
   const alRecuperarContrasena = () => {
     console.log("Recuperar contraseña");
+  };
+
+  const alCrearCuenta = () => {
+    console.log("Crear cuenta");
   };
 
   return (
@@ -31,16 +35,17 @@ export default function PantallaAcceso() {
       </Link>
       <SignInPage
         title={
-          <span className="tracking-tighter">
-            <span className="font-light">Bienvenido a </span>
-            <span className="text-marca-600">TeraOcupame</span>
-          </span>
+          <>
+            <span className="block font-semibold text-foreground">Bienvenido a</span>
+            <span className="block text-marca-600">TeraOcupame</span>
+          </>
         }
-        description="Ingresa con tu cuenta para continuar con tus evaluaciones."
+        description="Plataforma de evaluaciones y seguimiento terapéutico."
         heroImageSrc="/images/logo-teraocupame-superheroe.png"
         onSignIn={alIngresar}
-        onSolicitarAcceso={alSolicitarAcceso}
+        onGoogleSignIn={alIngresarConGoogle}
         onResetPassword={alRecuperarContrasena}
+        onCreateAccount={alCrearCuenta}
       />
     </div>
   );
