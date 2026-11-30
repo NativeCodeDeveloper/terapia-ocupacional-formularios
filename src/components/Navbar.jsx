@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import BotonBrillante from "@/components/ui/boton-brillante";
+import { FORMULARIOS } from "@/lib/formularios";
 
 /* Pendiente: conectar con autenticación cuando exista. */
 function IconoCuenta({ className }) {
@@ -64,9 +65,6 @@ const MENU = [
   { label: "Solicitar acceso", href: "#", destacado: true },
 ];
 
-/* Frases de la cinta superior de Black Friday. */
-const CINTA = ["Black Friday", "10% dscto", "en todo el sitio"];
-
 function Chevron({ className }) {
   return (
     <svg
@@ -85,24 +83,29 @@ function Chevron({ className }) {
 }
 
 /* Cinta continua sobre celeste claro; se duplica el contenido para
-   que el desplazamiento de 50% quede perfectamente enlazado. */
+   que el desplazamiento de 50% quede perfectamente enlazado. Desfila
+   con los nombres de los formularios disponibles (catálogo de
+   src/lib/formularios.js) en lugar de avisos promocionales. */
 function Marquesina() {
   return (
     <div className="overflow-hidden py-1.5">
-      <div className="animacion-marquesina flex w-max">
+      {/* La duración crece con el largo de la pista (19 formularios)
+          para conservar una velocidad de lectura confortable. */}
+      <div
+        className="animacion-marquesina flex w-max"
+        style={{ animationDuration: "110s" }}
+      >
         {[0, 1].map((mitad) => (
           <div
             key={mitad}
             aria-hidden={mitad === 1}
             className="flex shrink-0 items-center whitespace-nowrap text-[11px] font-bold uppercase tracking-[0.18em] text-marca-700"
           >
-            {[0, 1, 2].map((r) => (
-              <span key={r} className="flex items-center">
-                {CINTA.map((frase) => (
-                  <span key={frase} className="px-3">
-                    {frase}
-                  </span>
-                ))}
+            {FORMULARIOS.map((f) => (
+              <span key={f.href} className="flex items-center">
+                <span className="px-3">
+                  {f.instrumento} · {f.titulo}
+                </span>
                 <span aria-hidden="true" className="px-3 text-marca-400">
                   ✦
                 </span>

@@ -13,16 +13,12 @@ export default function PantallaAcceso() {
     console.log("Ingreso enviado:", datos);
   };
 
-  const alIngresarConGoogle = () => {
-    console.log("Continuar con Google");
+  const alSolicitarAcceso = () => {
+    console.log("Solicitar acceso");
   };
 
   const alRecuperarContrasena = () => {
     console.log("Recuperar contraseña");
-  };
-
-  const alCrearCuenta = () => {
-    console.log("Crear cuenta");
   };
 
   return (
@@ -43,9 +39,8 @@ export default function PantallaAcceso() {
         description="Ingresa con tu cuenta para continuar con tus evaluaciones."
         heroImageSrc="/images/logo-teraocupame-superheroe.png"
         onSignIn={alIngresar}
-        onGoogleSignIn={alIngresarConGoogle}
+        onSolicitarAcceso={alSolicitarAcceso}
         onResetPassword={alRecuperarContrasena}
-        onCreateAccount={alCrearCuenta}
       />
     </div>
   );
