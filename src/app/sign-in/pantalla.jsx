@@ -13,10 +13,6 @@ export default function PantallaAcceso() {
     console.log("Ingreso enviado:", datos);
   };
 
-  const alIngresarConGoogle = () => {
-    console.log("Continuar con Google");
-  };
-
   const alRecuperarContrasena = () => {
     console.log("Recuperar contraseña");
   };
@@ -43,7 +39,6 @@ export default function PantallaAcceso() {
         description="Plataforma de evaluaciones y seguimiento terapéutico."
         heroImageSrc="/images/logo-teraocupame-superheroe.png"
         onSignIn={alIngresar}
-        onGoogleSignIn={alIngresarConGoogle}
         onResetPassword={alRecuperarContrasena}
         onCreateAccount={alCrearCuenta}
       />
