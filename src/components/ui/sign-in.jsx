@@ -57,7 +57,7 @@ const EntradaCristal = ({ children }) => (
 );
 
 const TarjetaTestimonio = ({ testimonial, delay }) => (
-  <div className={`animate-testimonial ${delay} flex w-64 items-start gap-3 rounded-3xl border border-white/10 bg-card/40 p-5 backdrop-blur-xl`}>
+  <div className={`animate-testimonial ${delay} flex w-64 items-start gap-3 rounded-3xl border border-marca-100 bg-white p-5 shadow-lg`}>
     {/* El avatar llega de un origen externo que no está en
         next.config; se usa <img> a propósito en este accesorio. */}
     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -69,31 +69,6 @@ const TarjetaTestimonio = ({ testimonial, delay }) => (
     </div>
   </div>
 );
-
-/* Ondas decorativas del panel derecho, sobre el degradado verde
-   petróleo. */
-function Ondas() {
-  return (
-    <>
-      <svg
-        viewBox="0 0 600 200"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-44 w-full text-white/10"
-      >
-        <path fill="currentColor" d="M0 120c150-60 300 60 600-30v110H0Z" />
-      </svg>
-      <svg
-        viewBox="0 0 600 200"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-32 w-full text-white/15"
-      >
-        <path fill="currentColor" d="M0 160c200-60 400 40 600-20v60H0Z" />
-      </svg>
-    </>
-  );
-}
 
 // --- COMPONENTE PRINCIPAL ---
 
@@ -231,29 +206,28 @@ export const SignInPage = ({
         </div>
       </section>
 
-      {/* Columna derecha: panel degradado con el superhéroe y los
-          beneficios de la plataforma */}
+      {/* Columna derecha: panel blanco con el superhéroe y los
+          beneficios de la plataforma (el PNG del cliente trae el
+          fondo blanco cocinado, sin transparencia real) */}
       {heroImageSrc && (
         <section className="relative hidden flex-1 p-4 md:block">
-          <div className="animate-slide-right animate-delay-300 absolute inset-4 overflow-hidden rounded-3xl bg-gradient-to-br from-marca-700 via-marca-600 to-marca-400">
-            <Ondas />
-
-            {/* Superhéroe de la marca (PNG con transparencia) */}
+          <div className="animate-slide-right animate-delay-300 absolute inset-4 overflow-hidden rounded-3xl border border-marca-100 bg-white">
+            {/* Superhéroe de la marca */}
             <Image
               src={heroImageSrc}
               alt="Logo de TeraOcupame"
               width={1234}
               height={1244}
               priority
-              className="absolute inset-x-0 bottom-0 mx-auto h-[88%] w-auto max-w-full object-contain object-bottom drop-shadow-xl"
+              className="absolute inset-x-0 bottom-0 mx-auto h-[88%] w-auto max-w-full object-contain object-bottom"
             />
 
-            {/* Beneficios en píldoras de cristal */}
+            {/* Beneficios en tarjetas */}
             <ul className="absolute right-6 top-14 hidden flex-col gap-4 xl:flex">
               {BENEFICIOS.map(({ Icono, titulo, detalle }) => (
                 <li
                   key={titulo}
-                  className="flex items-center gap-3 rounded-2xl border border-white/50 bg-white/80 py-2.5 pl-3 pr-6 shadow-lg backdrop-blur-md"
+                  className="flex items-center gap-3 rounded-2xl border border-marca-100 bg-white py-2.5 pl-3 pr-6 shadow-[0_16px_36px_-20px_rgba(38,50,56,0.4)]"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-marca-600 text-white">
                     <Icono className="h-5 w-5" aria-hidden="true" />

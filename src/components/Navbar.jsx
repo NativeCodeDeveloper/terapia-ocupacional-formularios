@@ -232,7 +232,7 @@ export default function Navbar() {
         {/* Cuenta y acceso destacado a la derecha */}
         <div className="ml-auto flex shrink-0 items-center gap-1 lg:ml-0">
           <Link
-            href="/dashboard"
+            href="/sign-in"
             aria-label="Acceder a mi cuenta"
             title="Acceder a mi cuenta"
             className="flex h-10 w-10 items-center justify-center rounded-xl text-marca-800/70 transition-colors hover:bg-marca-50 hover:text-marca-600 lg:hidden"
@@ -240,7 +240,7 @@ export default function Navbar() {
             <IconoCuenta className="h-5 w-5" />
           </Link>
           <Link
-            href="/dashboard"
+            href="/sign-in"
             className="hidden items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-[13px] font-semibold text-marca-800 transition-colors hover:text-marca-600 lg:inline-flex"
           >
             <IconoCuenta className="h-5 w-5" />
