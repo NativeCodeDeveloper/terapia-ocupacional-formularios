@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { CLAVE_ALMACEN_USUARIOS, USUARIOS_DEMO } from "@/lib/usuarios-demo";
 import { IconoBusqueda } from "./iconos";
@@ -24,6 +26,10 @@ const FILTROS = [
   { id: "autorizado", label: "Autorizados" },
   { id: "bloqueado", label: "Bloqueados" },
 ];
+
+/* Id único mientras no haya usuarios reales: cualquier fila abre
+   la misma vista de permisos. */
+const ID_USUARIO_TEMPORAL = "u1";
 
 /* Almacén externo respaldado en localStorage: useSyncExternalStore
    mantiene la lista sincronizada sin estados duplicados y sin
@@ -83,6 +89,7 @@ function normalizar(texto) {
    parte de los usuarios de ejemplo y los cambios se conservan en
    este navegador (localStorage). */
 export default function PanelAutorizacion() {
+  const router = useRouter();
   const usuarios = useSyncExternalStore(
     suscribir,
     obtenerInstantanea,
@@ -107,14 +114,13 @@ export default function PanelAutorizacion() {
     guardarUsuarios(usuarios.map((u) => (u.id === id ? { ...u, estado } : u)));
   };
 
+  const irAPermisos = () => {
+    router.push(`/dashboard/permisos/${ID_USUARIO_TEMPORAL}`);
+  };
+
   return (
     <section>
-      {/* Aviso mientras la autorización no está conectada a un servidor */}
-      <p className="mb-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] leading-5 text-amber-800">
-        <span aria-hidden="true">⚠️</span>
-        Datos de ejemplo: los cambios se guardan solo en este navegador hasta
-        conectar la autorización con el servidor.
-      </p>
+
 
       {/* Filtros por estado y búsqueda */}
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -171,7 +177,11 @@ export default function PanelAutorizacion() {
               </thead>
               <tbody className="divide-y divide-marca-50">
                 {visibles.map((u) => (
-                  <tr key={u.id} className="transition-colors hover:bg-marca-50/50">
+                  <tr
+                    key={u.rut}
+                    onClick={irAPermisos}
+                    className="cursor-pointer transition-colors hover:bg-marca-50/50"
+                  >
                     <td className="px-5 py-4">
                       <p className="font-semibold text-marca-900">{u.nombre}</p>
                       <p className="mt-0.5 text-xs text-neutral-500">{u.correo}</p>
@@ -192,10 +202,20 @@ export default function PanelAutorizacion() {
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex justify-end gap-2">
+                        <Link
+                          href={`/dashboard/permisos/${ID_USUARIO_TEMPORAL}`}
+                          onClick={(evento) => evento.stopPropagation()}
+                          className="inline-flex h-8 items-center rounded-lg border border-marca-200 px-3 text-xs font-semibold text-marca-800 transition-colors hover:bg-marca-50"
+                        >
+                          Permisos
+                        </Link>
                         {u.estado !== "autorizado" && (
                           <button
                             type="button"
-                            onClick={() => establecerEstado(u.id, "autorizado")}
+                            onClick={(evento) => {
+                              evento.stopPropagation();
+                              establecerEstado(u.id, "autorizado");
+                            }}
                             className="inline-flex h-8 items-center rounded-lg bg-marca-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-marca-700"
                           >
                             {u.estado === "bloqueado" ? "Reactivar" : "Autorizar"}
@@ -204,7 +224,10 @@ export default function PanelAutorizacion() {
                         {u.estado !== "bloqueado" && (
                           <button
                             type="button"
-                            onClick={() => establecerEstado(u.id, "bloqueado")}
+                            onClick={(evento) => {
+                              evento.stopPropagation();
+                              establecerEstado(u.id, "bloqueado");
+                            }}
                             className="inline-flex h-8 items-center rounded-lg border border-red-200 px-3 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50"
                           >
                             {u.estado === "pendiente" ? "Rechazar" : "Bloquear"}

@@ -135,6 +135,7 @@ export default function CuestionarioEvaluacionInicial({
   descargarInformePDF,
   descargarInformeWord,
   confirmacion,
+  enviarRespuestas,
 }) {
   const [valores, setValores] = useState({});
   const [errores, setErrores] = useState(new Set());
@@ -142,6 +143,9 @@ export default function CuestionarioEvaluacionInicial({
   // Genograma familiar (opcional): vive fuera de la validación
   // y solo se incorpora al informe cuando el profesional lo crea.
   const [genograma, setGenograma] = useState(null);
+  /* Modo paciente: con `enviarRespuestas` el envío va a la API y el
+     paciente solo ve la confirmación. */
+  const [estadoEnvio, setEstadoEnvio] = useState("inactivo");
 
   const todosLosCampos = secciones.flatMap((s) => s.campos);
   const camposRequeridos = todosLosCampos.filter(esRequerido);
@@ -169,7 +173,7 @@ export default function CuestionarioEvaluacionInicial({
     });
   }
 
-  function alEnviar(e) {
+  async function alEnviar(e) {
     e.preventDefault();
 
     const nuevosErrores = new Set();
@@ -184,6 +188,21 @@ export default function CuestionarioEvaluacionInicial({
       primero?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+
+    /* Modo paciente: se envían los valores en vez de mostrar el
+       registro completado con descargas de informe. */
+    if (enviarRespuestas) {
+      setEstadoEnvio("enviando");
+      try {
+        await enviarRespuestas({ valores, genograma });
+        setEstadoEnvio("enviado");
+      } catch {
+        setEstadoEnvio("error");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
     setVerResumen(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -194,6 +213,29 @@ export default function CuestionarioEvaluacionInicial({
     setVerResumen(false);
     setGenograma(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  /* Pantalla final del paciente: confirmación simple, sin
+     descargas de informe. */
+  if (enviarRespuestas && estadoEnvio === "enviado") {
+    return (
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-16">
+        <div className={`p-8 sm:p-12 ${TARJETA}`}>
+          <div className="flex flex-col items-center gap-4 text-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-2xl text-emerald-600">
+              ✓
+            </span>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              ¡Gracias, tus respuestas fueron enviadas!
+            </h1>
+            <p className="max-w-md text-sm leading-relaxed text-neutral-500">
+              Tu terapeuta las recibirá directamente en su correo. Puedes
+              cerrar esta página con tranquilidad.
+            </p>
+          </div>
+        </div>
+      </main>
+    );
   }
 
   if (verResumen) {
@@ -418,22 +460,33 @@ export default function CuestionarioEvaluacionInicial({
               {errores.size === 1 ? "" : "s"} por completar. Revise los campos marcados en rojo.
             </p>
           )}
+          {enviarRespuestas && estadoEnvio === "error" && (
+            <p className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              No se pudieron enviar las respuestas. Verifica tu conexión e
+              inténtalo de nuevo; tus respuestas siguen aquí.
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="submit"
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-indigo-600 px-7 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"
+              disabled={enviarRespuestas && estadoEnvio === "enviando"}
+              className="inline-flex h-11 items-center justify-center rounded-xl bg-indigo-600 px-7 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-70"
             >
-              Enviar evaluación
+              {enviarRespuestas && estadoEnvio === "enviando"
+                ? "Enviando…"
+                : "Enviar evaluación"}
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (window.confirm("¿Seguro que desea borrar todos los datos de la evaluación?")) reiniciar();
-              }}
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-neutral-300 px-5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50"
-            >
-              Borrar respuestas
-            </button>
+            {!enviarRespuestas && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm("¿Seguro que desea borrar todos los datos de la evaluación?")) reiniciar();
+                }}
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-neutral-300 px-5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50"
+              >
+                Borrar respuestas
+              </button>
+            )}
           </div>
         </section>
       </form>

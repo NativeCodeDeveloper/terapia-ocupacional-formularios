@@ -156,3 +156,11 @@ export const FORMULARIOS = [
     preguntas: 136,
   },
 ];
+
+export function slugFormulario(href) {
+  return href.replace(/^\//, "");
+}
+
+export function rutaPanelFormulario(href) {
+  return `/dashboard?formulario=${slugFormulario(href)}`;
+}

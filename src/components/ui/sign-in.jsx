@@ -9,14 +9,15 @@ import {
   Eye,
   EyeOff,
   LockKeyhole,
-  Mail,
+  User,
   Users,
 } from "lucide-react";
 
 /* Formulario de acceso estilo shadcn, adaptado al proyecto (JSX,
    paleta de marca y textos en español), según el diseño de
    referencia del cliente. La lógica de autenticación no vive aquí:
-   llega por props (onSignIn, onResetPassword, onCreateAccount). */
+   llega por props (onSignIn, onResetPassword, onCreateAccount),
+   junto con el estado de carga y el error del intento actual. */
 
 /**
  * Testimonio opcional para el panel derecho.
@@ -68,6 +69,8 @@ export const SignInPage = ({
   onSignIn,
   onResetPassword,
   onCreateAccount,
+  cargando = false,
+  error = null,
 }) => {
   const [verPassword, setVerPassword] = useState(false);
 
@@ -84,19 +87,20 @@ export const SignInPage = ({
 
             <form className="space-y-5" onSubmit={onSignIn}>
               <div className="animate-element animate-delay-300">
-                <label htmlFor="acceso-correo" className="mb-1.5 block text-sm font-semibold text-foreground">
-                  Correo electrónico
+                <label htmlFor="acceso-usuario" className="mb-1.5 block text-sm font-semibold text-foreground">
+                  Usuario
                 </label>
                 <EntradaCristal>
-                  <Mail
+                  <User
                     aria-hidden="true"
                     className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-foreground/60"
                   />
                   <input
-                    id="acceso-correo"
-                    name="email"
-                    type="email"
-                    placeholder="Ingresa tu correo electrónico"
+                    id="acceso-usuario"
+                    name="username"
+                    type="text"
+                    autoComplete="username"
+                    placeholder="Ingresa tu usuario"
                     className="w-full rounded-2xl bg-transparent py-4 pl-12 pr-4 text-sm focus:outline-none"
                   />
                 </EntradaCristal>
@@ -152,11 +156,21 @@ export const SignInPage = ({
                 </a>
               </div>
 
+              {error && (
+                <p
+                  role="alert"
+                  className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                >
+                  {error}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="animate-element animate-delay-600 flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-marca-700 via-marca-600 to-marca-400 py-4 font-semibold text-white shadow-lg shadow-marca-600/30 transition-[filter] hover:brightness-110"
+                disabled={cargando}
+                className="animate-element animate-delay-600 flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-marca-700 via-marca-600 to-marca-400 py-4 font-semibold text-white shadow-lg shadow-marca-600/30 transition-[filter] hover:brightness-110 disabled:opacity-70"
               >
-                Ingresar
+                {cargando ? "Ingresando…" : "Ingresar"}
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </button>
             </form>

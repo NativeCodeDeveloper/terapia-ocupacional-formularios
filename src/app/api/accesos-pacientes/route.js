@@ -1,0 +1,45 @@
+import { auth } from "@clerk/nextjs/server";
+import { FORMULARIOS } from "@/lib/formularios";
+import { crearToken } from "@/lib/accesos-pacientes";
+
+/* Creación de accesos de pacientes: el profesional con sesión pide
+   un link firmado para un formulario y opcionalmente con el nombre
+   del paciente. La URL resultante es pública. */
+
+export async function POST(request) {
+  const { userId } = await auth();
+  if (!userId) {
+    return Response.json({ error: "No autorizado" }, { status: 401 });
+  }
+
+  const datos = await request.json().catch(() => null);
+  const formulario = typeof datos?.formulario === "string" ? datos.formulario : "";
+  const paciente =
+    typeof datos?.paciente === "string" && datos.paciente.trim()
+      ? datos.paciente.trim()
+      : null;
+
+  if (!FORMULARIOS.some((f) => f.href === formulario)) {
+    return Response.json({ error: "Formulario desconocido." }, { status: 422 });
+  }
+  if (paciente && paciente.length > 120) {
+    return Response.json({ error: "El nombre es demasiado largo." }, { status: 422 });
+  }
+
+  let token;
+  let expira;
+  try {
+    ({ token, expira } = crearToken({ formulario, profesionalId: userId, paciente }));
+  } catch (error) {
+    return Response.json(
+      { error: "No se pudo firmar el acceso. Revisa la configuración del servidor." },
+      { status: 500 },
+    );
+  }
+
+  const origen = new URL(request.url).origin;
+  return Response.json(
+    { url: `${origen}/paciente/${token}`, expira: expira.toISOString() },
+    { status: 201 },
+  );
+}

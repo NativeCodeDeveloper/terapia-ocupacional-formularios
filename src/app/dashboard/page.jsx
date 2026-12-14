@@ -1,7 +1,12 @@
+"use client";
+
+import { Suspense } from "react";
 import Link from "next/link";
-import { FORMULARIOS } from "@/lib/formularios";
+import { useSearchParams } from "next/navigation";
+import { FORMULARIOS, slugFormulario } from "@/lib/formularios";
 import { MATERIALES } from "@/lib/materiales";
 import { USUARIOS_DEMO } from "@/lib/usuarios-demo";
+import VistaFormularioPanel from "@/components/dashboard/VistaFormularioPanel";
 import {
   IconoFormularios,
   IconoMaterial,
@@ -20,13 +25,6 @@ const TARJETAS = [
     destacada: true,
   },
   {
-    href: "/dashboard/material",
-    titulo: "Material disponible",
-    valor: `${MATERIALES.length} materiales`,
-    detalle: "Catálogo de manuales, pautas y estrategias de terapia ocupacional.",
-    Icono: IconoMaterial,
-  },
-  {
     href: "/dashboard/formularios",
     titulo: "Formularios",
     valor: `${FORMULARIOS.length} formularios`,
@@ -35,7 +33,38 @@ const TARJETAS = [
   },
 ];
 
-export default function PanelInicio() {
+function InicioDashboard() {
+  const parametros = useSearchParams();
+  const slug = parametros.get("formulario");
+  const seleccionado = FORMULARIOS.find((f) => slugFormulario(f.href) === slug);
+
+  if (seleccionado) {
+    return (
+      <div>
+        <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-marca-600">
+              {seleccionado.instrumento}
+            </p>
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-marca-800 sm:text-3xl">
+              {seleccionado.titulo}
+            </h1>
+            <p className="mt-2 max-w-2xl text-[15px] leading-6 text-neutral-600">
+              {seleccionado.descripcion}
+            </p>
+          </div>
+          <Link
+            href="/dashboard"
+            className="inline-flex h-10 items-center rounded-xl border border-marca-200 bg-white px-4 text-[13px] font-semibold text-marca-700 transition-colors hover:bg-marca-50"
+          >
+            ← Volver al inicio
+          </Link>
+        </header>
+        <VistaFormularioPanel href={seleccionado.href} />
+      </div>
+    );
+  }
+
   return (
     <div>
       <header>
@@ -48,6 +77,7 @@ export default function PanelInicio() {
         <p className="mt-3 max-w-2xl text-[15px] leading-7 text-neutral-600">
           Desde aquí gestionas la autorización de usuarios, el material
           disponible y los formularios de evaluación publicados en el sitio.
+          Elige un instrumento en el menú para verlo en esta página.
         </p>
         <p className="mt-4 inline-flex max-w-2xl items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] leading-5 text-amber-800">
           <span aria-hidden="true">⚠️</span>
@@ -91,5 +121,17 @@ export default function PanelInicio() {
         ))}
       </div>
     </div>
+  );
+}
+
+export default function PanelInicio() {
+  return (
+    <Suspense
+      fallback={
+        <p className="text-sm text-neutral-500">Cargando panel…</p>
+      }
+    >
+      <InicioDashboard />
+    </Suspense>
   );
 }

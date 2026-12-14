@@ -11,9 +11,13 @@ export const metadata = {
 
 export default function DashboardLayout({ children }) {
   return (
-    <div className="min-h-screen bg-marca-50/60 font-[family-name:var(--font-geist-sans)]">
+    <div
+      id="panel-admin"
+      style={{ "--ancho-panel": "19rem" }}
+      className="min-h-screen bg-marca-50/60 font-[family-name:var(--font-geist-sans)]"
+    >
       <Sidebar />
-      <div className="lg:pl-64">
+      <div className="transition-[padding] duration-300 motion-reduce:transition-none lg:pl-[var(--ancho-panel)]">
         <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
           {children}
         </main>

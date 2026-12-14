@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PanelFormularios from "@/components/dashboard/PanelFormularios";
 import { FORMULARIOS } from "@/lib/formularios";
 
 export const metadata = {
@@ -11,7 +12,7 @@ export const metadata = {
    formularios publicados, con enlace para abrir cada uno. */
 export default function FormulariosPanel() {
   return (
-    <div>
+    <div className="-mx-1 w-[calc(100%+0.5rem)] sm:-mx-3 sm:w-[calc(100%+1.5rem)] lg:-mx-5 lg:w-[calc(100%+2.5rem)]">
       <header>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -36,48 +37,7 @@ export default function FormulariosPanel() {
         </div>
       </header>
 
-      <div className="mt-8 overflow-hidden rounded-2xl border border-marca-100 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.06)]">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="bg-marca-50/70 text-[11px] uppercase tracking-wider text-marca-800/60">
-              <tr>
-                <th scope="col" className="px-5 py-3.5 font-bold">Instrumento</th>
-                <th scope="col" className="px-5 py-3.5 font-bold">Formulario</th>
-                <th scope="col" className="px-5 py-3.5 font-bold">Preguntas</th>
-                <th scope="col" className="px-5 py-3.5 font-bold">Informe</th>
-                <th scope="col" className="px-5 py-3.5 text-right font-bold">Acción</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-marca-50">
-              {FORMULARIOS.map((f) => (
-                <tr key={f.href} className="transition-colors hover:bg-marca-50/50">
-                  <td className="px-5 py-4">
-                    <span className="inline-flex w-fit rounded-full bg-marca-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-marca-700">
-                      {f.instrumento}
-                    </span>
-                  </td>
-                  <td className="px-5 py-4">
-                    <p className="font-semibold text-marca-900">{f.titulo}</p>
-                    <p className="mt-0.5 text-xs leading-5 text-neutral-500">
-                      {f.descripcion}
-                    </p>
-                  </td>
-                  <td className="px-5 py-4 text-neutral-600">{f.preguntas}</td>
-                  <td className="px-5 py-4 text-neutral-600">{f.informes}</td>
-                  <td className="px-5 py-4 text-right">
-                    <Link
-                      href={f.href}
-                      className="inline-flex h-8 items-center rounded-lg border border-marca-200 px-3 text-xs font-semibold text-marca-700 transition-colors hover:bg-marca-50"
-                    >
-                      Abrir →
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <PanelFormularios />
     </div>
   );
 }
