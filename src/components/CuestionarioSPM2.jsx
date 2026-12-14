@@ -46,6 +46,9 @@ const CONTROL_BASE =
   "w-full rounded-xl border bg-white px-3.5 py-2.5 text-[15px] text-neutral-900 placeholder:text-neutral-400 outline-none transition-colors focus:ring-4";
 const CONTROL_OK = "border-neutral-300 hover:border-neutral-400 focus:border-indigo-500 focus:ring-indigo-500/10";
 const CONTROL_ERROR = "border-red-400 focus:border-red-500 focus:ring-red-500/10";
+/* Campo precargado y no editable (solo modo paciente). */
+const CONTROL_BLOQUEADO =
+  "w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-[15px] text-neutral-500 cursor-not-allowed";
 
 /* Numeración oficial de los ítems: se acumula con el largo real de
    cada sección (la Participación Social del AutoReporte 12-21 tiene
@@ -79,6 +82,9 @@ export default function CuestionarioSPM2({
   /* Valores iniciales de «Datos de identificación» (solo modo
      paciente: el nombre del profesional que generó el enlace). */
   preCargados = {},
+  /* Campos que el paciente no puede editar (viene el nombre del
+     profesional precargado e indeditable). */
+  camposBloqueados = [],
 }) {
   const [valores, setValores] = useState(() => ({
     ...Object.fromEntries(datos.map((d) => [d.campo, ""])),
@@ -364,11 +370,14 @@ export default function CuestionarioSPM2({
             {datos.map((d) => {
               const conError = errores.has(d.id);
               const esEdad = d.campo === "edad";
-              const control = `${CONTROL_BASE} ${conError ? CONTROL_ERROR : CONTROL_OK}`;
+              const bloqueado = camposBloqueados.includes(d.campo);
+              const control = bloqueado
+                ? CONTROL_BLOQUEADO
+                : `${CONTROL_BASE} ${conError ? CONTROL_ERROR : CONTROL_OK}`;
               return (
                 <div key={d.id} id={d.id} className={d.tipo === "textarea" ? "sm:col-span-2" : ""}>
                   <label htmlFor={d.id} className="mb-1.5 block text-[13px] font-medium text-neutral-700">
-                    {d.etiqueta} <span className="text-red-500">*</span>
+                    {d.etiqueta} {bloqueado ? <span className="text-neutral-400">(no editable)</span> : <span className="text-red-500">*</span>}
                   </label>
                   {d.tipo === "textarea" ? (
                     <textarea
@@ -376,6 +385,7 @@ export default function CuestionarioSPM2({
                       rows={3}
                       value={valores[d.campo]}
                       onChange={(e) => actualizarDato(d.campo, e.target.value)}
+                      readOnly={bloqueado}
                       required
                       aria-invalid={conError}
                       className={`${control} resize-y`}
@@ -389,6 +399,7 @@ export default function CuestionarioSPM2({
                       min={esEdad && edadMin != null ? edadMin : undefined}
                       max={esEdad && edadMax != null ? edadMax : undefined}
                       step={esEdad ? 1 : undefined}
+                      readOnly={bloqueado}
                       required
                       aria-invalid={conError}
                       className={control}
