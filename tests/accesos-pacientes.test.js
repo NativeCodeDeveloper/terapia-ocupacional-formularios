@@ -68,3 +68,28 @@ test("texto que no es un token no verifica", () => {
   assert.equal(verificarToken("basura", OPCIONES), null);
   assert.equal(verificarToken("a.b.c", OPCIONES), null);
 });
+
+test("el nombre del profesional viaja en el token y sale intacto", () => {
+  const { token } = crearToken({
+    formulario: "/formulario9",
+    profesionalId: "user_abc",
+    paciente: "Tomás",
+    profesional: "Camila Rodríguez Vera",
+    secreto: SECRETO,
+  });
+  const leido = verificarToken(token, OPCIONES);
+  assert.ok(leido, "el token debería verificar");
+  assert.equal(leido.profesional, "Camila Rodríguez Vera");
+  assert.equal(leido.paciente, "Tomás");
+});
+
+test("sin profesional el token verifica y profesional queda en null", () => {
+  const { token } = crearToken({
+    formulario: "/formulario1",
+    profesionalId: "user_abc",
+    secreto: SECRETO,
+  });
+  const leido = verificarToken(token, OPCIONES);
+  assert.ok(leido, "el token debería verificar");
+  assert.equal(leido.profesional, null);
+});

@@ -40,18 +40,23 @@ async function ContenidoPaciente({ params }) {
     return <PantallaEnlaceInvalido />;
   }
 
-  /* Nombre del profesional para el saludo; si Clerk no responde, el
-     encabezado cae a un texto genérico y el formulario funciona igual. */
-  let nombreProfesional = null;
-  try {
-    const client = await clerkClient();
-    const profesional = await client.users.getUser(acceso.profesionalId);
-    nombreProfesional =
-      profesional.fullName ??
-      [profesional.firstName, profesional.lastName].filter(Boolean).join(" ") ??
-      null;
-  } catch {
-    nombreProfesional = null;
+  /* El nombre del profesional viaja dentro del token firmado (lo
+     captura la API al crear el enlace). Para enlaces anteriores a
+     ese cambio, se resuelve con la Backend API de Clerk; si tampoco
+     responde, el encabezado cae a un texto genérico y el formulario
+     funciona igual. */
+  let nombreProfesional = acceso.profesional ?? null;
+  if (!nombreProfesional) {
+    try {
+      const client = await clerkClient();
+      const profesional = await client.users.getUser(acceso.profesionalId);
+      nombreProfesional =
+        profesional.fullName ??
+        [profesional.firstName, profesional.lastName].filter(Boolean).join(" ") ??
+        null;
+    } catch {
+      nombreProfesional = null;
+    }
   }
 
   return (

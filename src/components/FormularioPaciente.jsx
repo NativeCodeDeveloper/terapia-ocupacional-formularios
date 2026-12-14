@@ -26,6 +26,14 @@ export default function FormularioPaciente({ formulario, token, nombreProfesiona
 
   const { familia, props } = definicion;
 
+  /* El campo del profesional viene precargado con quien generó el
+     enlace: los catálogos usan «profesional» (SPM-2) o «examinador»
+     (Perfil Sensorial 2); si el formulario no tiene tal campo, el
+     valor extra se ignora. */
+  const preCargados = nombreProfesional
+    ? { profesional: nombreProfesional, examinador: nombreProfesional }
+    : {};
+
   async function enviarRespuestas(payload) {
     const respuesta = await fetch("/api/enviar-respuesta", {
       method: "POST",
@@ -39,9 +47,9 @@ export default function FormularioPaciente({ formulario, token, nombreProfesiona
 
   const cuestionario =
     familia === "spm2" ? (
-      <CuestionarioSPM2 {...props} enviarRespuestas={enviarRespuestas} />
+      <CuestionarioSPM2 {...props} preCargados={preCargados} enviarRespuestas={enviarRespuestas} />
     ) : familia === "ps2" ? (
-      <CuestionarioPerfilSensorial {...props} enviarRespuestas={enviarRespuestas} />
+      <CuestionarioPerfilSensorial {...props} preCargados={preCargados} enviarRespuestas={enviarRespuestas} />
     ) : (
       <CuestionarioEvaluacionInicial {...props} enviarRespuestas={enviarRespuestas} />
     );

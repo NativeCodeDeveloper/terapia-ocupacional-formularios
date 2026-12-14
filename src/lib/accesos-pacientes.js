@@ -35,6 +35,7 @@ function firmar(cuerpo, secreto) {
  *   formulario: string,
  *   profesionalId: string,
  *   paciente?: string | null,
+ *   profesional?: string | null,
  *   dias?: number,
  *   expiraEn?: Date,
  *   secreto?: string,
@@ -45,6 +46,7 @@ export function crearToken({
   formulario,
   profesionalId,
   paciente = null,
+  profesional = null,
   dias = DIAS_POR_DEFECTO,
   expiraEn = null,
   secreto,
@@ -59,6 +61,7 @@ export function crearToken({
     f: formulario,
     p: profesionalId,
     n: paciente ? String(paciente).slice(0, 120) : null,
+    r: profesional ? String(profesional).slice(0, 120) : null,
     e: expira.getTime(),
   });
   return { token: `${cuerpo}.${firmar(cuerpo, clave)}`, expira };
@@ -68,7 +71,7 @@ export function crearToken({
  * Verifica un token: firma válida, no expirado y formulario conocido.
  * @param {string} token
  * @param {{ secreto?: string, ahora?: Date }} opciones
- * @returns {{ formulario: string, profesionalId: string, paciente: string | null, expira: Date } | null}
+ * @returns {{ formulario: string, profesionalId: string, paciente: string | null, profesional: string | null, expira: Date } | null}
  */
 export function verificarToken(token, { secreto, ahora = new Date() } = {}) {
   const clave = secreto ?? secretoPorDefecto();
@@ -109,6 +112,7 @@ export function verificarToken(token, { secreto, ahora = new Date() } = {}) {
     formulario,
     profesionalId,
     paciente: typeof datos?.n === "string" && datos.n ? datos.n : null,
+    profesional: typeof datos?.r === "string" && datos.r ? datos.r : null,
     expira: new Date(vence),
   };
 }

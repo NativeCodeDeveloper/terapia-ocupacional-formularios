@@ -182,8 +182,14 @@ export default function CuestionarioPerfilSensorial({
   descargarPDF,
   confirmacion,
   enviarRespuestas,
+  /* Valores iniciales de «Datos de identificación» (solo modo
+     paciente: el nombre del profesional que generó el enlace). */
+  preCargados = {},
 }) {
-  const [valores, setValores] = useState(Object.fromEntries(datos.map((d) => [d.campo, ""])));
+  const [valores, setValores] = useState(() => ({
+    ...Object.fromEntries(datos.map((d) => [d.campo, ""])),
+    ...preCargados,
+  }));
   const [respuestas, setRespuestas] = useState({});
   const [errores, setErrores] = useState(new Set());
   const [verResumen, setVerResumen] = useState(false);

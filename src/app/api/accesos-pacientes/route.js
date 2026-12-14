@@ -47,10 +47,23 @@ export async function POST(request) {
     );
   }
 
+  /* El nombre del profesional viaja dentro del token: el cuestionario
+     del paciente abre el campo «profesional/examinador» precargado con
+     quien generó el enlace. */
+  const nombreProfesional =
+    usuario.fullName ??
+    [usuario.firstName, usuario.lastName].filter(Boolean).join(" ") ??
+    null;
+
   let token;
   let expira;
   try {
-    ({ token, expira } = crearToken({ formulario, profesionalId: userId, paciente }));
+    ({ token, expira } = crearToken({
+      formulario,
+      profesionalId: userId,
+      paciente,
+      profesional: nombreProfesional || null,
+    }));
   } catch (error) {
     return Response.json(
       { error: "No se pudo firmar el acceso. Revisa la configuración del servidor." },
