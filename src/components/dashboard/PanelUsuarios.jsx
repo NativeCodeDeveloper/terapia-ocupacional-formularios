@@ -1,13 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
+import SelectorPermisosFormularios from "./SelectorPermisosFormularios";
 
-/* Creación de usuarios en Clerk: formulario + recuadro con el objeto
-   resultante (nombre, apellido, rut, correo, clerkUserId) + tabla con
-   los usuarios existentes. Los datos viven en Clerk, no en el
-   navegador. */
+/* Creación de usuarios en Clerk: formulario (nombre, apellido, RUT,
+   correo y contraseña) + checklist de formularios a los que tendrá
+   acceso + recuadro con el objeto resultante + tabla con los
+   usuarios existentes. El alta es una sola acción: primero se crea
+   la cuenta y, si hay casillas marcadas, se le asignan sus
+   formularios vía PUT /api/usuarios/[id]/permisos. */
 
 const CLASE_CAMPO =
   "h-10 w-full rounded-xl border border-marca-100 bg-white px-3 text-[13px] text-neutral-800 placeholder:text-neutral-400 focus:border-marca-400 focus:outline-none focus:ring-2 focus:ring-marca-400/25";
@@ -69,8 +73,10 @@ export default function PanelUsuarios() {
     correo: "",
     contrasena: "",
   });
+  const [marcados, setMarcados] = useState(() => new Set());
   const [errores, setErrores] = useState({});
   const [enviando, setEnviando] = useState(false);
+  const [avisoPermisos, setAvisoPermisos] = useState("");
   const [usuarioCreado, setUsuarioCreado] = useState(null);
   const [copiado, setCopiado] = useState(false);
   const [usuarios, setUsuarios] = useState([]);
@@ -116,6 +122,7 @@ export default function PanelUsuarios() {
     setEnviando(true);
     setErrores({});
     setCopiado(false);
+    setAvisoPermisos("");
     try {
       const respuesta = await fetch("/api/usuarios", {
         method: "POST",
@@ -123,13 +130,36 @@ export default function PanelUsuarios() {
         body: JSON.stringify(formulario),
       });
       const datos = await respuesta.json().catch(() => ({}));
-      if (respuesta.ok) {
-        setUsuarioCreado(datos.usuario);
-        setFormulario({ nombre: "", apellido: "", rut: "", correo: "", contrasena: "" });
-        cargarUsuarios();
-      } else {
+      if (!respuesta.ok) {
         setErrores(datos.errores ?? { general: "No se pudo crear el usuario." });
+        return;
       }
+
+      let creado = datos.usuario;
+
+      /* Alta en un paso: si hay casillas marcadas, se asignan a la
+         cuenta recién creada. Si esto falla, la cuenta ya existe:
+         se avisa en vez de deshacer. */
+      if (marcados.size > 0) {
+        const respuestaPermisos = await fetch(`/api/usuarios/${creado.clerkUserId}/permisos`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ formularios: Array.from(marcados) }),
+        });
+        if (respuestaPermisos.ok) {
+          const datosPermisos = await respuestaPermisos.json().catch(() => ({}));
+          creado = datosPermisos.usuario ?? creado;
+        } else {
+          setAvisoPermisos(
+            "La cuenta se creó, pero no se pudieron guardar los formularios. Asígnale acceso en la sección Permisos.",
+          );
+        }
+      }
+
+      setUsuarioCreado(creado);
+      setFormulario({ nombre: "", apellido: "", rut: "", correo: "", contrasena: "" });
+      setMarcados(new Set());
+      cargarUsuarios();
     } catch {
       setErrores({ general: "No se pudo conectar con el servidor. Intenta de nuevo." });
     } finally {
@@ -166,57 +196,83 @@ export default function PanelUsuarios() {
           </p>
         )}
 
-        <form onSubmit={alCrear} className="mt-5 grid gap-4 sm:grid-cols-2">
-          <Campo
-            label="Nombre"
-            name="nombre"
-            placeholder="Ej: Camila"
-            valor={formulario.nombre}
-            error={errores.nombre}
-            onChange={alCambiar}
-            autoComplete="given-name"
-          />
-          <Campo
-            label="Apellido"
-            name="apellido"
-            placeholder="Ej: Rojas"
-            valor={formulario.apellido}
-            error={errores.apellido}
-            onChange={alCambiar}
-            autoComplete="family-name"
-          />
-          <Campo
-            label="RUT"
-            name="rut"
-            placeholder="Ej: 12.345.678-9"
-            valor={formulario.rut}
-            error={errores.rut}
-            onChange={alCambiar}
-            autoComplete="off"
-          />
-          <Campo
-            label="Correo electrónico"
-            name="correo"
-            type="email"
-            placeholder="nombre@correo.cl"
-            valor={formulario.correo}
-            error={errores.correo}
-            onChange={alCambiar}
-            autoComplete="email"
-          />
-          <Campo
-            label="Contraseña"
-            name="contrasena"
-            type="password"
-            placeholder="Mínimo 15 caracteres"
-            valor={formulario.contrasena}
-            error={errores.contrasena}
-            ayuda="Mínimo 15 caracteres (política de Clerk de esta instancia)."
-            onChange={alCambiar}
-            autoComplete="new-password"
-          />
+        <form onSubmit={alCrear} className="mt-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Campo
+              label="Nombre"
+              name="nombre"
+              placeholder="Ej: Camila"
+              valor={formulario.nombre}
+              error={errores.nombre}
+              onChange={alCambiar}
+              autoComplete="given-name"
+            />
+            <Campo
+              label="Apellido"
+              name="apellido"
+              placeholder="Ej: Rojas"
+              valor={formulario.apellido}
+              error={errores.apellido}
+              onChange={alCambiar}
+              autoComplete="family-name"
+            />
+            <Campo
+              label="RUT"
+              name="rut"
+              placeholder="Ej: 12.345.678-9"
+              valor={formulario.rut}
+              error={errores.rut}
+              onChange={alCambiar}
+              autoComplete="off"
+            />
+            <Campo
+              label="Correo electrónico"
+              name="correo"
+              type="email"
+              placeholder="nombre@correo.cl"
+              valor={formulario.correo}
+              error={errores.correo}
+              onChange={alCambiar}
+              autoComplete="email"
+            />
+            <Campo
+              label="Contraseña"
+              name="contrasena"
+              type="password"
+              placeholder="Mínimo 15 caracteres"
+              valor={formulario.contrasena}
+              error={errores.contrasena}
+              ayuda="Mínimo 15 caracteres (política de Clerk de esta instancia)."
+              onChange={alCambiar}
+              autoComplete="new-password"
+            />
+          </div>
 
-          <div className="flex items-end">
+          {/* Checklist de formularios de la cuenta nueva */}
+          <section className="mt-6 rounded-2xl border border-marca-100 bg-marca-50/30 p-4 sm:p-5">
+            <h3 className="text-[13px] font-bold text-marca-900">
+              Formularios a los que tendrá acceso
+            </h3>
+            <p className="mt-1 text-xs leading-5 text-neutral-600">
+              Marca los instrumentos que podrá abrir esta persona. Puede
+              quedar vacío: la cuenta se crea igual y el acceso se asigna
+              después en Permisos.
+            </p>
+            {avisoPermisos && (
+              <p role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] leading-5 text-amber-800">
+                {avisoPermisos}
+              </p>
+            )}
+            <div className="mt-4">
+              <SelectorPermisosFormularios
+                marcados={marcados}
+                alCambiar={setMarcados}
+                prefijoId="nuevo-usuario"
+              />
+            </div>
+          </section>
+
+          <div className="mt-5 flex justify-end">
             <button
               type="submit"
               disabled={enviando}
@@ -228,8 +284,8 @@ export default function PanelUsuarios() {
         </form>
 
         {/* Objeto resultante, tal como se acordó: nombre, apellido,
-            rut, correo y clerkUserId; listo para copiar y guardar en
-            el backend. */}
+            rut, correo y clerkUserId (+ rol y formularios); listo para
+            copiar y guardar en el backend. */}
         {usuarioCreado && (
           <div className="mt-6 rounded-2xl bg-neutral-900 p-4 sm:p-5">
             <div className="mb-3 flex items-center justify-between gap-3">
@@ -252,6 +308,19 @@ export default function PanelUsuarios() {
             <pre className="overflow-x-auto text-[12px] leading-5 text-emerald-200">
               {JSON.stringify(usuarioCreado, null, 2)}
             </pre>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+              <p className="text-xs text-neutral-400">
+                {usuarioCreado.formularios?.length
+                  ? `${usuarioCreado.formularios.length} formulario${usuarioCreado.formularios.length === 1 ? "" : "s"} asignado${usuarioCreado.formularios.length === 1 ? "" : "s"}`
+                  : "Sin formularios asignados todavía"}
+              </p>
+              <Link
+                href={`/dashboard/permisos/${usuarioCreado.clerkUserId}`}
+                className="text-xs font-semibold text-emerald-300 transition-colors hover:text-emerald-200"
+              >
+                Editar sus permisos →
+              </Link>
+            </div>
           </div>
         )}
       </section>
