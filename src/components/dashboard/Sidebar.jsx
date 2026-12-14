@@ -16,14 +16,17 @@ import {
   UserPlus,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { esRolAdmin } from "@/lib/roles";
 
 /* Menú lateral del panel. En escritorio queda fijo a la izquierda
-   y se puede contraer; en móvil es un cajón desde la barra superior. */
+   y se puede contraer; en móvil es un cajón desde la barra superior.
+   Las entradas con soloAdmin las ve únicamente el administrador
+   (rol en publicMetadata de Clerk). */
 const FONDO =
   "bg-[radial-gradient(ellipse_at_top,#2ec4bc_0%,#12807e_42%,#0b6366_100%)] text-white";
 
 const MENU = [
-  { label: "Crear usuarios", href: "/dashboard/usuarios", icono: UserPlus, prefijo: "/dashboard/usuarios" },
+  { label: "Crear usuarios", href: "/dashboard/usuarios", icono: UserPlus, prefijo: "/dashboard/usuarios", soloAdmin: true },
   {
     label: "Formularios",
     href: "/dashboard/formularios",
@@ -32,7 +35,7 @@ const MENU = [
     tambienFormulario: true,
   },
   { label: "Pacientes", href: "/dashboard/pacientes", icono: Link2, prefijo: "/dashboard/pacientes" },
-  { label: "Permisos", href: "/dashboard/permisos/u1", icono: ShieldCheck, prefijo: "/dashboard/permisos" },
+  { label: "Permisos", href: "/dashboard/permisos", icono: ShieldCheck, prefijo: "/dashboard/permisos", soloAdmin: true },
   { label: "Material TO", href: "/dashboard/material", icono: Layers, prefijo: "/dashboard/material" },
 ];
 
@@ -57,6 +60,8 @@ function ContenidoPanel({ alNavegar, alSalir, alColapsar, colapsado, usuario }) 
   const slugActivo = parametros.get("formulario");
   const nombre = usuario?.nombre ?? "Usuario";
   const inicial = usuario?.inicial ?? "U";
+  const esAdmin = Boolean(usuario?.esAdmin);
+  const menuVisible = MENU.filter((item) => !item.soloAdmin || esAdmin);
   const [menuUsuario, setMenuUsuario] = useState(false);
 
   return (
@@ -109,7 +114,7 @@ function ContenidoPanel({ alNavegar, alSalir, alColapsar, colapsado, usuario }) 
       </div>
 
       <nav aria-label="Panel de administración" className="relative z-10 flex-1 space-y-1 overflow-y-auto px-4 pt-6 pb-4">
-        {MENU.map((item) => {
+        {menuVisible.map((item) => {
           const activo =
             ruta === item.href ||
             ruta.startsWith(`${item.prefijo}/`) ||
@@ -156,7 +161,9 @@ function ContenidoPanel({ alNavegar, alSalir, alColapsar, colapsado, usuario }) 
           </span>
           <span className={cn("min-w-0 flex-1", colapsado && "lg:hidden")}>
             <span className="block truncate text-sm font-semibold leading-5 text-white">{nombre}</span>
-            <span className="block truncate text-xs leading-4 text-white/75">Administrador</span>
+            <span className="block truncate text-xs leading-4 text-white/75">
+              {esAdmin ? "Administrador" : "Evaluador"}
+            </span>
           </span>
           <ChevronDown
             className={cn(
@@ -204,6 +211,7 @@ export default function Sidebar() {
           user?.primaryEmailAddress?.emailAddress?.[0] ||
           "U"
         ).toUpperCase(),
+        esAdmin: esRolAdmin(user?.publicMetadata),
       }
     : null;
 

@@ -175,19 +175,24 @@ export const SignInPage = ({
               </button>
             </form>
 
-            <p className="animate-element animate-delay-700 text-center text-sm text-muted-foreground">
-              ¿Aún no tienes cuenta?{" "}
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onCreateAccount?.();
-                }}
-                className="font-semibold text-marca-600 transition-colors hover:underline"
-              >
-                Crear cuenta
-              </a>
-            </p>
+            {/* Registro cerrado: las cuentas las crea el administrador
+                desde el panel, así que el enlace solo existe si llega
+                onCreateAccount. */}
+            {onCreateAccount && (
+              <p className="animate-element animate-delay-700 text-center text-sm text-muted-foreground">
+                ¿Aún no tienes cuenta?{" "}
+                <a
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onCreateAccount?.();
+                  }}
+                  className="font-semibold text-marca-600 transition-colors hover:underline"
+                >
+                  Crear cuenta
+                </a>
+              </p>
+            )}
           </div>
         </div>
       </section>

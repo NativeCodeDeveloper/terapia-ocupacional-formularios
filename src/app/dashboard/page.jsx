@@ -3,9 +3,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useUser } from "@clerk/nextjs";
 import { FORMULARIOS, slugFormulario } from "@/lib/formularios";
 import { MATERIALES } from "@/lib/materiales";
 import { USUARIOS_DEMO } from "@/lib/usuarios-demo";
+import { esRolAdmin, puedeAccederFormulario } from "@/lib/roles";
 import VistaFormularioPanel from "@/components/dashboard/VistaFormularioPanel";
 import {
   IconoFormularios,
@@ -13,8 +15,8 @@ import {
   IconoUsuarios,
 } from "@/components/dashboard/iconos";
 
-/* Resumen de acceso del panel: tres tarjetas que llevan a las
-   secciones del sidebar. */
+/* Resumen de acceso del panel: tarjetas que llevan a las secciones
+   del sidebar; la de autorización es solo del administrador. */
 const TARJETAS = [
   {
     href: "/dashboard/autorizacion",
@@ -23,6 +25,7 @@ const TARJETAS = [
     detalle: "Revisa las solicitudes de acceso y autoriza o bloquea cuentas.",
     Icono: IconoUsuarios,
     destacada: true,
+    soloAdmin: true,
   },
   {
     href: "/dashboard/formularios",
@@ -35,10 +38,41 @@ const TARJETAS = [
 
 function InicioDashboard() {
   const parametros = useSearchParams();
+  const { isLoaded, user } = useUser();
+  const metadata = user?.publicMetadata;
+  const esAdmin = isLoaded && esRolAdmin(metadata);
+
   const slug = parametros.get("formulario");
   const seleccionado = FORMULARIOS.find((f) => slugFormulario(f.href) === slug);
 
+  /* La vista embebida no pasa por el middleware (el formulario se
+     renderiza dentro de la página), así que el permiso se revisa
+     aquí: los formularios no envían nada al servidor, pero igual no
+     se muestra lo que el usuario no tiene asignado. */
   if (seleccionado) {
+    /* Mientras Clerk carga el usuario no se decide el acceso: se
+       evita el flash de «sin acceso» para quien en realidad puede. */
+    if (!isLoaded) {
+      return <p className="text-sm text-neutral-500">Cargando formulario…</p>;
+    }
+    if (!puedeAccederFormulario(metadata, seleccionado.href)) {
+      return (
+        <div>
+          <header>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-marca-600">
+              {seleccionado.instrumento}
+            </p>
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-marca-800 sm:text-3xl">
+              {seleccionado.titulo}
+            </h1>
+            <p className="mt-3 max-w-2xl text-[15px] leading-7 text-neutral-600">
+              No tienes acceso a este formulario. Solicítalo al administrador
+              de la plataforma.
+            </p>
+          </header>
+        </div>
+      );
+    }
     return (
       <div>
         <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
@@ -87,7 +121,7 @@ function InicioDashboard() {
       </header>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {TARJETAS.map(({ href, titulo, valor, detalle, Icono, destacada }) => (
+        {TARJETAS.filter((tarjeta) => !tarjeta.soloAdmin || esAdmin).map(({ href, titulo, valor, detalle, Icono, destacada }) => (
           <Link
             key={href}
             href={href}

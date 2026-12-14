@@ -1,45 +1,22 @@
-import { auth, clerkClient } from "@clerk/nextjs/server";
+import { objetoUsuario } from "@/lib/usuario-clerk";
+import { clienteAdmin } from "@/lib/admin-servidor";
 
 /* Gestión de usuarios de Clerk desde el panel: listar y crear.
-   Ambos métodos exigen sesión iniciada (cualquier usuario con
-   acceso puede gestionar usuarios por ahora). */
-
-/* Objeto con los datos del usuario tal como se acordó con el
-   cliente: nada más que estos cinco campos, listo para guardar en
-   el backend de Spring. */
-function objetoUsuario(usuario) {
-  const correo =
-    usuario.primaryEmailAddress?.emailAddress ??
-    usuario.emailAddresses?.find((e) => e.id === usuario.primaryEmailAddressId)
-      ?.emailAddress ??
-    usuario.emailAddresses?.[0]?.emailAddress ??
-    null;
-  return {
-    nombre: usuario.firstName ?? null,
-    apellido: usuario.lastName ?? null,
-    rut: usuario.publicMetadata?.rut ?? null,
-    correo,
-    clerkUserId: usuario.id,
-  };
-}
+   Solo el administrador puede usarlos (los demás usuarios nunca
+   crean cuentas); la guarda vive en clienteAdmin(). */
 
 export async function GET() {
-  const { userId } = await auth();
-  if (!userId) {
-    return Response.json({ error: "No autorizado" }, { status: 401 });
-  }
+  const { error, client } = await clienteAdmin();
+  if (error) return error;
 
-  const client = await clerkClient();
   const lista = await client.users.getUserList({ limit: 200, orderBy: "-created_at" });
   const usuarios = Array.isArray(lista) ? lista : lista.data;
   return Response.json({ usuarios: usuarios.map(objetoUsuario) });
 }
 
 export async function POST(request) {
-  const { userId } = await auth();
-  if (!userId) {
-    return Response.json({ error: "No autorizado" }, { status: 401 });
-  }
+  const { error, client } = await clienteAdmin();
+  if (error) return error;
 
   const datos = await request.json().catch(() => null);
   const nombre = String(datos?.nombre ?? "").trim();
@@ -66,7 +43,6 @@ export async function POST(request) {
     return Response.json({ errores }, { status: 422 });
   }
 
-  const client = await clerkClient();
   try {
     const usuario = await client.users.createUser({
       firstName: nombre,

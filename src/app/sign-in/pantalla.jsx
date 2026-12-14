@@ -405,7 +405,8 @@ export default function PantallaAcceso() {
           setError(null);
           setEnRecuperacion(true);
         }}
-        onCreateAccount={() => router.push("/sign-up")}
+        /* Sin onCreateAccount: el registro está cerrado y las cuentas
+           las crea el administrador desde el panel. */
         cargando={cargando}
         error={error}
       />

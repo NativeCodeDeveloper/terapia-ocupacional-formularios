@@ -1,24 +1,12 @@
-import { SignUp } from "@clerk/nextjs";
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
 export const metadata = {
   title: "Crear cuenta · Teraocupame.cl",
 };
 
-function CargandoRegistro() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <p className="text-sm text-neutral-600">Cargando registro…</p>
-    </div>
-  );
-}
-
+/* Registro cerrado: las cuentas las crea el administrador desde el
+   panel (/dashboard/usuarios) con contraseña incluida. Cualquier
+   visita a /sign-up vuelve al ingreso. */
 export default function SignUpPage() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <Suspense fallback={<CargandoRegistro />}>
-        <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" />
-      </Suspense>
-    </div>
-  );
+  redirect("/sign-in");
 }

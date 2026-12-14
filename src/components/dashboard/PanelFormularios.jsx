@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FORMULARIOS, rutaPanelFormulario } from "@/lib/formularios";
+import { puedeAccederFormulario } from "@/lib/roles";
 
 function correoValido(valor) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor.trim());
@@ -40,6 +41,12 @@ export default function PanelFormularios() {
   const correoCuenta =
     user?.primaryEmailAddress?.emailAddress?.trim() || "el correo de tu cuenta";
 
+  /* Catálogo filtrado: el admin ve todo; el resto, solo los
+     formularios asignados por el administrador. */
+  const visibles = FORMULARIOS.filter((f) =>
+    puedeAccederFormulario(user?.publicMetadata, f.href),
+  );
+
   const [formularioEnviar, setFormularioEnviar] = useState(null);
   const [correoPaciente, setCorreoPaciente] = useState("");
   const [errorCorreo, setErrorCorreo] = useState("");
@@ -50,7 +57,9 @@ export default function PanelFormularios() {
     setCorreoPaciente("");
     setErrorCorreo("");
     setEnviado(false);
-  }, []);
+    /* Los setters de useState son estables; se listan para que el
+       React Compiler preserve la memoización manual. */
+  }, [setFormularioEnviar, setCorreoPaciente, setErrorCorreo, setEnviado]);
 
   const abrirEnviarPaciente = (formulario) => {
     setFormularioEnviar(formulario);
@@ -91,7 +100,7 @@ export default function PanelFormularios() {
               Catálogo de evaluaciones
             </h2>
             <p className="mt-0.5 text-xs text-neutral-500">
-              {FORMULARIOS.length} instrumentos publicados · puntuación e informe
+              {visibles.length} instrumentos publicados · puntuación e informe
               automáticos
             </p>
           </div>
@@ -125,7 +134,7 @@ export default function PanelFormularios() {
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-100">
-              {FORMULARIOS.map((f, indice) => (
+              {visibles.map((f, indice) => (
                 <tr
                   key={f.href}
                   className="group relative transition-colors hover:bg-marca-50/35"
