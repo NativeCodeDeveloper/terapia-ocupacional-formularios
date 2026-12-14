@@ -1,10 +1,14 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth, clerkClient } from "@clerk/nextjs/server";
 import { FORMULARIOS } from "@/lib/formularios";
+import { puedeAccederFormulario } from "@/lib/roles";
 import { crearToken } from "@/lib/accesos-pacientes";
 
 /* Creación de accesos de pacientes: el profesional con sesión pide
    un link firmado para un formulario y opcionalmente con el nombre
-   del paciente. La URL resultante es pública. */
+   del paciente. La URL resultante es pública.
+
+   Solo se firman formularios a los que el profesional tiene acceso
+   (rol admin = todos; el resto según su lista en publicMetadata). */
 
 export async function POST(request) {
   const { userId } = await auth();
@@ -24,6 +28,23 @@ export async function POST(request) {
   }
   if (paciente && paciente.length > 120) {
     return Response.json({ error: "El nombre es demasiado largo." }, { status: 422 });
+  }
+
+  let usuario;
+  try {
+    const client = await clerkClient();
+    usuario = await client.users.getUser(userId);
+  } catch {
+    return Response.json(
+      { error: "No se pudo verificar tu cuenta. Intenta de nuevo." },
+      { status: 502 },
+    );
+  }
+  if (!puedeAccederFormulario(usuario?.publicMetadata, formulario)) {
+    return Response.json(
+      { error: "No tienes acceso a este formulario. Solicítalo al administrador." },
+      { status: 403 },
+    );
   }
 
   let token;

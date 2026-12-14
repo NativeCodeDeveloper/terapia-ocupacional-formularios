@@ -1,25 +1,31 @@
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore, useState } from "react";
+import { useUser } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
 import { FORMULARIOS } from "@/lib/formularios";
+import { puedeAccederFormulario } from "@/lib/roles";
 
 /* Creación de accesos de pacientes: el profesional elige formulario
    y (opcional) nombre del paciente; el servidor devuelve un link
    firmado con caducidad de 30 días. La lista de accesos generados se
    guarda solo en este navegador (localStorage) hasta que exista el
-   backend que los persista. */
+   backend que los persista.
+
+   El catálogo se filtra por los permisos del usuario: solo puede
+   generar accesos de los formularios que el administrador le asignó
+   (el servidor valida lo mismo antes de firmar). */
 
 const CLAVE_ALMACEN_ACCESOS = "panel-to-accesos-pacientes";
 
-const GRUPOS_FORMULARIOS = (() => {
+function agruparPorInstrumento(formularios) {
   const mapa = new Map();
-  for (const f of FORMULARIOS) {
+  for (const f of formularios) {
     if (!mapa.has(f.instrumento)) mapa.set(f.instrumento, []);
     mapa.get(f.instrumento).push(f);
   }
   return Array.from(mapa, ([instrumento, items]) => ({ instrumento, items }));
-})();
+}
 
 /* Almacén externo respaldado en localStorage (mismo patrón que
    PanelAutorizacion): sincroniza entre pestañas y evita desajustes
@@ -82,16 +88,29 @@ function fechaCorta(iso) {
 
 export default function PanelAccesosPacientes() {
   const accesos = useSyncExternalStore(suscribir, obtenerInstantanea, obtenerInstantaneaServidor);
-  const [formulario, setFormulario] = useState(FORMULARIOS[0]?.href ?? "");
+  const { isLoaded, user } = useUser();
+  const [formulario, setFormulario] = useState("");
   const [paciente, setPaciente] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
   const [accesoNuevo, setAccesoNuevo] = useState(null);
   const [copiadoDe, setCopiadoDe] = useState(null);
 
+  const visibles = useMemo(
+    () => FORMULARIOS.filter((f) => puedeAccederFormulario(user?.publicMetadata, f.href)),
+    [user],
+  );
+  const grupos = useMemo(() => agruparPorInstrumento(visibles), [visibles]);
+
+  /* Si la elección quedó fuera del catálogo permitido (o Clerk aún
+     carga la sesión), se usa el primero disponible. */
+  const formularioElegido = visibles.some((f) => f.href === formulario)
+    ? formulario
+    : (visibles[0]?.href ?? "");
+
   const catalogo = useMemo(
-    () => FORMULARIOS.find((f) => f.href === formulario) ?? null,
-    [formulario],
+    () => visibles.find((f) => f.href === formularioElegido) ?? null,
+    [visibles, formularioElegido],
   );
 
   const alCrear = async (evento) => {
@@ -103,7 +122,7 @@ export default function PanelAccesosPacientes() {
       const respuesta = await fetch("/api/accesos-pacientes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ formulario, paciente }),
+        body: JSON.stringify({ formulario: formularioElegido, paciente }),
       });
       const datos = await respuesta.json().catch(() => ({}));
       if (!respuesta.ok) {
@@ -166,50 +185,60 @@ export default function PanelAccesosPacientes() {
           </p>
         )}
 
-        <form onSubmit={alCrear} className="mt-5 grid gap-4 sm:grid-cols-2">
-          <label className="block">
-            <span className="mb-1.5 block text-[13px] font-semibold text-marca-800">Formulario</span>
-            <select
-              value={formulario}
-              onChange={(evento) => setFormulario(evento.target.value)}
-              className="h-10 w-full rounded-xl border border-marca-100 bg-white px-3 text-[13px] text-neutral-800 focus:border-marca-400 focus:outline-none focus:ring-2 focus:ring-marca-400/25"
-            >
-              {GRUPOS_FORMULARIOS.map((grupo) => (
-                <optgroup key={grupo.instrumento} label={grupo.instrumento}>
-                  {grupo.items.map((f) => (
-                    <option key={f.href} value={f.href}>
-                      {f.instrumento} · {f.titulo}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </label>
+        {isLoaded && visibles.length === 0 ? (
+          <p className="mt-5 rounded-xl border border-dashed border-marca-200 bg-marca-50/30 px-4 py-6 text-center text-[13px] leading-5 text-neutral-600">
+            No tienes formularios asignados todavía, así que no puedes
+            generar accesos para pacientes. Solicita acceso al
+            administrador de la plataforma.
+          </p>
+        ) : (
+          <form onSubmit={alCrear} className="mt-5 grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="mb-1.5 block text-[13px] font-semibold text-marca-800">Formulario</span>
+              <select
+                value={formularioElegido}
+                onChange={(evento) => setFormulario(evento.target.value)}
+                disabled={!isLoaded || visibles.length === 0}
+                className="h-10 w-full rounded-xl border border-marca-100 bg-white px-3 text-[13px] text-neutral-800 focus:border-marca-400 focus:outline-none focus:ring-2 focus:ring-marca-400/25 disabled:cursor-not-allowed disabled:bg-neutral-50"
+              >
+                {!isLoaded && <option value="">Cargando…</option>}
+                {grupos.map((grupo) => (
+                  <optgroup key={grupo.instrumento} label={grupo.instrumento}>
+                    {grupo.items.map((f) => (
+                      <option key={f.href} value={f.href}>
+                        {f.instrumento} · {f.titulo}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
 
-          <label className="block">
-            <span className="mb-1.5 block text-[13px] font-semibold text-marca-800">
-              Nombre del paciente <span className="font-normal text-neutral-400">(opcional)</span>
-            </span>
-            <input
-              type="text"
-              value={paciente}
-              onChange={(evento) => setPaciente(evento.target.value)}
-              placeholder="Para identificar el acceso"
-              maxLength={120}
-              className="h-10 w-full rounded-xl border border-marca-100 bg-white px-3 text-[13px] text-neutral-800 placeholder:text-neutral-400 focus:border-marca-400 focus:outline-none focus:ring-2 focus:ring-marca-400/25"
-            />
-          </label>
+            <label className="block">
+              <span className="mb-1.5 block text-[13px] font-semibold text-marca-800">
+                Nombre del paciente <span className="font-normal text-neutral-400">(opcional)</span>
+              </span>
+              <input
+                type="text"
+                value={paciente}
+                onChange={(evento) => setPaciente(evento.target.value)}
+                placeholder="Para identificar el acceso"
+                maxLength={120}
+                className="h-10 w-full rounded-xl border border-marca-100 bg-white px-3 text-[13px] text-neutral-800 placeholder:text-neutral-400 focus:border-marca-400 focus:outline-none focus:ring-2 focus:ring-marca-400/25"
+              />
+            </label>
 
-          <div className="flex items-end sm:col-span-2">
-            <button
-              type="submit"
-              disabled={enviando}
-              className="inline-flex h-10 items-center justify-center rounded-xl bg-marca-600 px-6 text-[13px] font-semibold text-white shadow-sm shadow-marca-600/25 transition-colors hover:bg-marca-700 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {enviando ? "Creando…" : "Crear acceso"}
-            </button>
-          </div>
-        </form>
+            <div className="flex items-end sm:col-span-2">
+              <button
+                type="submit"
+                disabled={enviando || !formularioElegido}
+                className="inline-flex h-10 items-center justify-center rounded-xl bg-marca-600 px-6 text-[13px] font-semibold text-white shadow-sm shadow-marca-600/25 transition-colors hover:bg-marca-700 disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {enviando ? "Creando…" : "Crear acceso"}
+              </button>
+            </div>
+          </form>
+        )}
 
         {/* Link resultante */}
         {accesoNuevo && (
