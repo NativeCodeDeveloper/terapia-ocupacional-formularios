@@ -83,12 +83,15 @@ function LogoPanel() {
 
 /* El logo entra por brandIcon, dentro del cuadro .gn-sidebar-mark:
    estas reglas le quitan el recuadro al contener el wordmark, lo
-   dimensionan (ancho expandido / riel contraído) y ocultan el
-   nombre duplicado del brand-copy. */
+   dimensionan (ancho expandido / riel contraído), lo centran en la
+   fila de cabecera (el botón de contraer pasa a absoluto a la
+   derecha para no desplazarlo) y ocultan el nombre duplicado. */
 const estilosLogoPanel = `
-.gn-sidebar-mark:has(.logo-panel) { inline-size: auto; block-size: auto; background: none; box-shadow: none; }
+.gn-sidebar-brand:has(.logo-panel) { position: relative; }
+.gn-sidebar-mark:has(.logo-panel) { inline-size: 100%; block-size: auto; background: none; box-shadow: none; }
 .gn-sidebar .logo-panel { inline-size: 106px; block-size: auto; object-fit: contain; }
 .gn-sidebar[data-expanded="false"] .logo-panel { inline-size: 46px; }
+.gn-sidebar[data-expanded="true"] .gn-sidebar-brand:has(.logo-panel) > button { position: absolute; inset-inline-end: 0; top: calc(50% - 6px); margin: 0; transform: translateY(-50%); }
 .gn-sidebar-brand:has(.logo-panel) .gn-sidebar-brand-copy strong { display: none; }
 `;
 
