@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 import { FORMULARIOS } from "@/lib/formularios";
 import { puedeAccederFormulario } from "@/lib/roles";
 
-/* Creación de accesos de pacientes: el profesional elige formulario
-   y (opcional) nombre del paciente; el servidor devuelve un link
+/* Creación de accesos de usuarios: el profesional elige formulario
+   y (opcional) nombre del usuario; el servidor devuelve un link
    firmado con caducidad de 30 días. La lista de accesos generados se
    guarda solo en este navegador (localStorage) hasta que exista el
    backend que los persista.
@@ -164,7 +164,7 @@ export default function PanelAccesosPacientes() {
       <p className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] leading-5 text-amber-800">
         <span aria-hidden="true">⚠️</span>
         Los links quedan guardados solo en este navegador y caducan a los
-        30 días sin poder renovarse individualmente. El paciente no necesita
+        30 días sin poder renovarse individualmente. El usuario no necesita
         cuenta: al responder y pulsar «Enviar», sus respuestas llegarán a tu
         correo (envío disponible próximamente).
       </p>
@@ -172,10 +172,10 @@ export default function PanelAccesosPacientes() {
       {/* Crear acceso */}
       <section className="rounded-2xl border border-marca-100 bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.06)] sm:p-6">
         <h2 className="text-[15px] font-bold tracking-tight text-marca-900">
-          Crear acceso para paciente
+          Crear acceso para usuario
         </h2>
         <p className="mt-1 text-[13px] leading-5 text-neutral-600">
-          Genera un enlace único del formulario para que el paciente lo
+          Genera un enlace único del formulario para que el usuario lo
           responda sin crear cuenta.
         </p>
 
@@ -188,7 +188,7 @@ export default function PanelAccesosPacientes() {
         {isLoaded && visibles.length === 0 ? (
           <p className="mt-5 rounded-xl border border-dashed border-marca-200 bg-marca-50/30 px-4 py-6 text-center text-[13px] leading-5 text-neutral-600">
             No tienes formularios asignados todavía, así que no puedes
-            generar accesos para pacientes. Solicita acceso al
+            generar accesos para usuarios. Solicita acceso al
             administrador de la plataforma.
           </p>
         ) : (
@@ -216,7 +216,7 @@ export default function PanelAccesosPacientes() {
 
             <label className="block">
               <span className="mb-1.5 block text-[13px] font-semibold text-marca-800">
-                Nombre del paciente <span className="font-normal text-neutral-400">(opcional)</span>
+                Nombre del usuario <span className="font-normal text-neutral-400">(opcional)</span>
               </span>
               <input
                 type="text"
@@ -245,7 +245,7 @@ export default function PanelAccesosPacientes() {
           <div className="mt-6 rounded-2xl bg-neutral-900 p-4 sm:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-400">
-                Link para {accesoNuevo.paciente ?? "el paciente"} · vence el{" "}
+                Link para {accesoNuevo.paciente ?? "el usuario"} · vence el{" "}
                 {fechaCorta(accesoNuevo.expira)}
               </p>
               <button
@@ -265,7 +265,7 @@ export default function PanelAccesosPacientes() {
               {accesoNuevo.url}
             </p>
             <p className="mt-2 text-[11px] leading-4 text-neutral-400">
-              Envíalo por WhatsApp o correo al paciente; él no necesita cuenta.
+              Envíalo por WhatsApp o correo al usuario; no necesita cuenta.
             </p>
           </div>
         )}
@@ -289,7 +289,7 @@ export default function PanelAccesosPacientes() {
                 <thead className="bg-marca-50/70 text-[11px] uppercase tracking-wider text-marca-800/60">
                   <tr>
                     <th scope="col" className="px-5 py-3.5 font-bold">Formulario</th>
-                    <th scope="col" className="px-5 py-3.5 font-bold">Paciente</th>
+                    <th scope="col" className="px-5 py-3.5 font-bold">Usuario</th>
                     <th scope="col" className="px-5 py-3.5 font-bold">Creado</th>
                     <th scope="col" className="px-5 py-3.5 font-bold">Vence</th>
                     <th scope="col" className="px-5 py-3.5 text-right font-bold">Acción</th>

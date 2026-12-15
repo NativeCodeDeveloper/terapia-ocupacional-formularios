@@ -28,7 +28,7 @@ const GRUPOS = [
     label: "Panel",
     items: [
       { id: "inicio", href: "/dashboard", label: "Inicio", icon: <House /> },
-      { id: "pacientes", href: "/dashboard/pacientes", label: "Pacientes", icon: <Link2 /> },
+      { id: "pacientes", href: "/dashboard/pacientes", label: "Usuarios", icon: <Link2 /> },
       { id: "material", href: "/dashboard/material", label: "Material TO", icon: <Layers /> },
     ],
   },
@@ -89,8 +89,8 @@ function LogoPanel() {
 const estilosLogoPanel = `
 .gn-sidebar-brand:has(.logo-panel) { position: relative; }
 .gn-sidebar-mark:has(.logo-panel) { inline-size: 100%; block-size: auto; background: none; box-shadow: none; }
-.gn-sidebar .logo-panel { inline-size: 106px; block-size: auto; object-fit: contain; }
-.gn-sidebar[data-expanded="false"] .logo-panel { inline-size: 46px; }
+.gn-sidebar .logo-panel { inline-size: 128px; block-size: auto; object-fit: contain; }
+.gn-sidebar[data-expanded="false"] .logo-panel { inline-size: 48px; }
 .gn-sidebar[data-expanded="true"] .gn-sidebar-brand:has(.logo-panel) > button { position: absolute; inset-inline-end: 0; top: calc(50% - 6px); margin: 0; transform: translateY(-50%); }
 .gn-sidebar-brand:has(.logo-panel) .gn-sidebar-brand-copy strong { display: none; }
 `;

@@ -35,7 +35,7 @@ function estiloInstrumento(instrumento) {
   return "bg-marca-50 text-marca-900 ring-marca-200/90";
 }
 
-/* Tabla de formularios del panel con acciones y modal «Enviar a paciente». */
+/* Tabla de formularios del panel con acciones y modal «Enviar a usuario». */
 export default function PanelFormularios() {
   const { user, isLoaded } = useUser();
   const correoCuenta =
@@ -204,7 +204,7 @@ export default function PanelFormularios() {
                           className="h-3.5 w-3.5 shrink-0 text-marca-500"
                           aria-hidden="true"
                         />
-                        Enviar a paciente
+                        Enviar a usuario
                       </button>
                       <span
                         aria-hidden="true"
@@ -251,7 +251,7 @@ export default function PanelFormularios() {
             <div className="flex items-start justify-between gap-3 border-b border-marca-50 px-5 py-4">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-wider text-marca-600">
-                  Invitación al paciente
+                  Invitación al usuario
                 </p>
                 <h2
                   id="titulo-enviar-paciente"
@@ -290,7 +290,7 @@ export default function PanelFormularios() {
                     <span className="font-semibold text-marca-900">
                       {formularioEnviar.titulo}
                     </span>{" "}
-                    se enviará al paciente. Solo podrá enviar los resultados al
+                    se enviará al usuario. Solo podrá enviar los resultados al
                     dueño de esta cuenta
                     {isLoaded && correoCuenta !== "el correo de tu cuenta" ? (
                       <>
@@ -310,7 +310,7 @@ export default function PanelFormularios() {
                   <form onSubmit={manejarEnvio} className="space-y-3">
                     <label className="block">
                       <span className="text-xs font-semibold text-marca-800">
-                        Correo del paciente
+                        Correo del usuario
                       </span>
                       <input
                         type="email"
@@ -321,7 +321,7 @@ export default function PanelFormularios() {
                           setCorreoPaciente(e.target.value);
                           if (errorCorreo) setErrorCorreo("");
                         }}
-                        placeholder="paciente@ejemplo.com"
+                        placeholder="usuario@ejemplo.com"
                         className="mt-1.5 h-10 w-full rounded-xl border border-marca-100 bg-white px-3 text-[13px] text-neutral-800 placeholder:text-neutral-400 focus:border-marca-400 focus:outline-none focus:ring-2 focus:ring-marca-400/25"
                       />
                     </label>
