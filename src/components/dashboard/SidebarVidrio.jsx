@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useClerk, useUser } from "@clerk/nextjs";
+import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ClipboardList,
@@ -64,10 +65,32 @@ function useIdActivo() {
   }, [ruta, slugFormulario]);
 }
 
-/* Monograma de marca para el encabezado del panel de cristal. */
-function Monograma() {
-  return <strong className="text-[13px] font-black tracking-tight">TO</strong>;
+/* Logotipo de marca para el encabezado del panel de cristal.
+   El wordmark ancho sustituye al cuadro de marca del componente y al
+   nombre repetido en el texto (ver estilos-logo-panel). */
+function LogoPanel() {
+  return (
+    <Image
+      src="/images/logo-side-bar.png"
+      alt=""
+      width={1908}
+      height={824}
+      priority
+      className="logo-panel"
+    />
+  );
 }
+
+/* El logo entra por brandIcon, dentro del cuadro .gn-sidebar-mark:
+   estas reglas le quitan el recuadro al contener el wordmark, lo
+   dimensionan (ancho expandido / riel contraído) y ocultan el
+   nombre duplicado del brand-copy. */
+const estilosLogoPanel = `
+.gn-sidebar-mark:has(.logo-panel) { inline-size: auto; block-size: auto; background: none; box-shadow: none; }
+.gn-sidebar .logo-panel { inline-size: 106px; block-size: auto; object-fit: contain; }
+.gn-sidebar[data-expanded="false"] .logo-panel { inline-size: 46px; }
+.gn-sidebar-brand:has(.logo-panel) .gn-sidebar-brand-copy strong { display: none; }
+`;
 
 function ContenidoVidrio() {
   const router = useRouter();
@@ -152,12 +175,12 @@ function ContenidoVidrio() {
 
   return (
     <div className="fixed inset-y-0 left-0 z-50 flex flex-col items-start gap-3 p-4">
+      <style>{estilosLogoPanel}</style>
       <LiquidGlassExpandableSidebar
         groups={grupos}
         activeId={idActivo}
         brand="TeraOcupame"
-        brandDetail="Panel de administración"
-        brandIcon={<Monograma />}
+        brandIcon={<LogoPanel />}
         account={cuenta}
         expanded={expandido}
         onExpandedChange={setExpandido}
